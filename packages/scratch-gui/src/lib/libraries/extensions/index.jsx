@@ -411,6 +411,6 @@ export default [
                 id="gui.extension.wedo2.connectingMessage"
             />
         ),
-        helpLink: 'https://scratch.mit.edu/wedo'
+        helpLink: 'https://www.youcantech.org'
     }
 ];

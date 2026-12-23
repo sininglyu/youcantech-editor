@@ -8,7 +8,6 @@ import Dots from './dots.jsx';
 import helpIcon from './icons/help.svg';
 import backIcon from './icons/back.svg';
 import bluetoothIcon from './icons/bluetooth.svg';
-import scratchLinkIcon from './icons/scratchlink.svg';
 
 import styles from './connection-modal.css';
 
@@ -23,14 +22,14 @@ const UnavailableStep = props => (
                     <div className={styles.helpStepImage}>
                         <img
                             className={styles.scratchLinkIcon}
-                            src={scratchLinkIcon}
+                            src={helpIcon}
                         />
                     </div>
                     <div className={styles.helpStepText}>
                         <FormattedMessage
-                            defaultMessage="Make sure you have Scratch Link installed and running"
-                            description="Message for getting Scratch Link installed"
-                            id="gui.connection.unavailable.installscratchlink"
+                            defaultMessage="Use Google Chrome or Microsoft Edge"
+                            description="Message telling the user which browsers can connect to the robot"
+                            id="yct.connection.unavailable.useChrome"
                         />
                     </div>
                 </div>

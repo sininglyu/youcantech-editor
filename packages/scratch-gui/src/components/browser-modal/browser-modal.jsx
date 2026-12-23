@@ -44,13 +44,13 @@ const BrowserModal = props => {
                         { /* eslint-disable @stylistic/max-len */ }
                         {
                             props.error ? <FormattedMessage
-                                defaultMessage="We are very sorry, but it looks like you are using a browser version that Scratch does not support. We recommend updating to the latest version of a supported browser such as Google Chrome, Mozilla Firefox, Microsoft Edge, or Apple Safari. "
+                                defaultMessage="We are very sorry, but it looks like you are using a browser version that this editor does not support. We recommend updating to the latest version of Google Chrome or Microsoft Edge."
                                 description="Error message when the browser does not meet our minimum requirements"
-                                id="gui.unsupportedBrowser.notRecommended"
+                                id="yct.unsupportedBrowser.notRecommended"
                             /> : <FormattedMessage
-                                defaultMessage="We are very sorry, but Scratch does not support this browser. We recommend updating to the latest version of a supported browser such as Google Chrome, Mozilla Firefox, Microsoft Edge, or Apple Safari."
+                                defaultMessage="We are very sorry, but this editor does not support this browser. We recommend updating to the latest version of Google Chrome or Microsoft Edge."
                                 description="Error message when the browser does not work at all (IE)"
-                                id="gui.unsupportedBrowser.description"
+                                id="yct.unsupportedBrowser.description"
                             />
                         }
                         { /* eslint-enable max-len */ }
@@ -69,30 +69,6 @@ const BrowserModal = props => {
                         </button>
 
                     </Box>
-                    <div className={styles.faqLinkText}>
-                        <FormattedMessage
-                            defaultMessage="To learn more, go to the <a>{previewFaqLink}</a>."
-                            description="Invitation to try 3.0 preview"
-                            id="gui.unsupportedBrowser.previewfaq"
-                            values={{
-                                previewFaqLink: (
-                                    <FormattedMessage
-                                        defaultMessage="FAQ"
-                                        description="link to Scratch 3.0 FAQ page"
-                                        id="gui.unsupportedBrowser.previewfaqlinktext"
-                                    />
-                                ),
-                                a: previewFaqLink => (
-                                    <a
-                                        className={styles.faqLink}
-                                        href="//scratch.mit.edu/3faq"
-                                    >
-                                        {previewFaqLink}
-                                    </a>
-                                )
-                            }}
-                        />
-                    </div>
                 </Box>
             </div>
         </ReactModal>

@@ -15,7 +15,7 @@ import largeStageIcon from './icon--large-stage.svg';
 import smallStageIcon from './icon--small-stage.svg';
 import unFullScreenIcon from './icon--unfullscreen.svg';
 
-import scratchLogo from '../menu-bar/scratch-logo.svg';
+import youcantechLogo from '../menu-bar/youcantech-logo.png';
 import styles from './stage-header.css';
 import {storeProjectThumbnail} from '../../lib/store-project-thumbnail.js';
 import dataURItoBlob from '../../lib/data-uri-to-blob.js';
@@ -211,14 +211,14 @@ const StageHeaderComponent = function (props) {
         const stageButton = showBranding ? (
             <div className={styles.embedScratchLogo}>
                 <a
-                    href="https://scratch.mit.edu"
+                    href="https://www.youcantech.org"
                     rel="noopener noreferrer"
                     target="_blank"
                     data-focusable
                 >
                     <img
-                        alt="Scratch"
-                        src={scratchLogo}
+                        alt="You Can Tech"
+                        src={youcantechLogo}
                     />
                 </a>
             </div>
