@@ -1,56 +1,44 @@
-# scratch-editor: The Scratch Editor Monorepo
+# You Can Tech WeDo 2.0 Editor
 
-If you'd like to use Scratch, please visit the [Scratch website](https://scratch.mit.edu/). You can build your own
-Scratch project by pressing "Create" on that website or by visiting <https://scratch.mit.edu/projects/editor/>.
+This is a modified Scratch editor for the **LEGO WeDo 2.0** robot, made by
+[YouCanTech](https://www.youcantech.org) for young learners.
 
-This is a source code repository for the packages that make up the Scratch editor and a few additional support
-packages. Use this if you'd like to learn about how the Scratch editor works or to contribute to its development.
+## Features
 
-## What's in this repository?
+- **Motor and Sensors categories:** the WeDo 2.0 blocks are split into two simple groups.
+- **Picture blocks:** most blocks show icons instead of words.
+- **Connect Robot button:** one big button in the menu bar connects the robot and shows its name once connected.
+- **No Scratch Link needed:** the robot connects over Bluetooth right in the browser (Chrome or Edge).
 
-The `packages` directory in this repository contains:
+## Where things live
 
-- `scratch-gui` provides the buttons, menus, and other elements that you interact with when creating and editing a
-  project. It's also the "glue" that brings most of the other modules together at runtime.
-- `scratch-media-lib-scripts` builds (or rebuilds) media libraries for the editor.
-- `scratch-paint` provides a way to draw vector (SVG) or bitmap (PNG) images for costumes and backdrops.
-- `scratch-render` draws backdrops, sprites, and clones on the stage.
-- `scratch-storage` helps load project assets like images and sounds. It also provides `ScratchFetch`, a customized
-  wrapper around `fetch`.
-- `scratch-svg-renderer` processes SVG (vector) images for use with Scratch projects.
-- `scratch-vm` is the virtual machine that runs Scratch projects.
-- `task-herder` manages queues of tasks with throttling and concurrency limits.
+The editor is split across two packages: `packages/scratch-gui` (what you see) and `packages/scratch-vm` (what runs
+the blocks and talks to the robot).
 
-_Please add to this list as more packages are migrated to the monorepo._
+| What | File |
+| - | - |
+| Bluetooth connection in the browser | `scratch-gui/src/lib/web-bluetooth-link-socket.js` |
+| Turning that connection on at startup, auto-loading WeDo 2.0 | `scratch-gui/src/lib/vm-manager-hoc.jsx` |
+| Connect Robot button | `scratch-gui/src/containers/robot-connect-button.jsx`, `scratch-gui/src/components/robot-connect-button/` |
+| Connection window and its error messages | `scratch-gui/src/containers/connection-modal.jsx`, `scratch-gui/src/components/connection-modal/` |
+| Motor and Sensors categories | `scratch-gui/src/lib/split-wedo2-category.js` |
+| Which block categories are shown | `scratch-gui/src/lib/make-toolbox-xml.js` |
+| Picture versions of the flag, wait, repeat and forever blocks | `scratch-gui/src/lib/icon-blocks.js` |
+| WeDo 2.0 blocks and their icons | `scratch-vm/src/extensions/scratch3_wedo2/index.js`, `scratch-vm/src/extensions/scratch3_wedo2/icons.js` |
+| Bluetooth discovery and connection timeout | `scratch-vm/src/io/ble.js` |
+| Menu bar (logo, green flag, Connect Robot) | `scratch-gui/src/components/menu-bar/menu-bar.jsx` |
+| Editor layout (stage and extra tabs removed) | `scratch-gui/src/components/gui/gui.jsx` |
 
-Each package has its own `README.md` file with more information about that package.
+Messages written for this editor use ids that start with `yct.`, so Scratch's own translations don't replace them.
 
-## Monorepo migration
+## Credits and license
 
-### What's going on?
+This editor is built on [scratch-editor](https://github.com/scratchfoundation/scratch-editor) by the
+[Scratch Foundation](https://www.scratchfoundation.org). Thank you to the Scratch Team and its open-source
+contributors.
 
-We're migrating the Scratch editor packages into this monorepo. This will allow us to manage all the packages that
-make up the Scratch editor in one place, making  it easier to manage dependencies and make changes that affect
-multiple packages.
+Like the original, this code is licensed under the [GNU Affero General Public License v3.0](LICENSE). If you run a
+modified version for others to use, the AGPL requires you to make its source code available to them.
 
-### Why are there only a few packages in this repo?
-
-We're migrating packages in stages. The current plan, which is subject to change, has us migrating repositories in
-four batches. We plan to complete the migration within 2025.
-
-### What will happen to the existing repositories?
-
-The existing repositories will be archived and made read-only. Those repositories contain valuable work and
-information, including but not limited to issues and pull requests. We plan to keep that information available for
-reference, and to selectively migrate it to this new repository.
-
-## Thank you
-
-Scratch would not be what it is today without help from the global community of Scratchers and open-source
-contributors. Thank you for your contributions and support. _[Scratch on!](https://scratch.mit.edu/projects/65347738/fullscreen/)_
-
-## Donate
-
-We provide [Scratch](https://scratch.mit.edu) free of charge, and want to keep it that way! Please consider making a
-[donation](https://www.scratchfoundation.org/donate) to support our continued engineering, design, community, and
-resource development efforts. Donations of any size are appreciated. Thank you!
+This project is not affiliated with, sponsored by, or endorsed by the Scratch Foundation or the LEGO Group. Scratch is
+a trademark of the Scratch Foundation (see [TRADEMARK](TRADEMARK)). LEGO and WeDo are trademarks of the LEGO Group.
