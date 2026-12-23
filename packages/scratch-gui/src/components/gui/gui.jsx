@@ -11,7 +11,6 @@ import VM from '@scratch/scratch-vm';
 import Renderer from '@scratch/scratch-render';
 
 import Blocks from '../../containers/blocks.jsx';
-import TargetPane from '../../containers/target-pane.jsx';
 import StageWrapper from '../../containers/stage-wrapper.jsx';
 import Loader from '../loader/loader.jsx';
 import Box from '../box/box.jsx';
@@ -85,11 +84,6 @@ const ariaMessages = defineMessages({
         defaultMessage: 'Backpack',
         description: 'accessibility label for the backpack'
     },
-    stageAndTarget: {
-        id: 'gui.aria.stageAndTarget',
-        defaultMessage: 'Stage and target',
-        description: 'accessibility label for stage and target area'
-    },
     stage: {
         id: 'gui.aria.stage',
         defaultMessage: 'Stage',
@@ -108,6 +102,8 @@ let isRendererSupported = null;
 
 const GUIComponent = props => {
     const intl = useIntl();
+    // Props for the stage, sprite pane and Costumes/Sounds tabs, which this editor hides, are still named here so
+    // they stay out of componentProps, which is spread onto the page.
     const {
         accountMenuOptions,
         activeTabIndex,
@@ -460,45 +456,6 @@ const GUIComponent = props => {
                                 />
                             ) : null}
                         </Box>
-
-                        {/* <Box
-                            role="complementary"
-                            aria-label={intl.formatMessage(ariaMessages.stageAndTarget)}
-                            className={classNames(styles.stageAndTargetWrapper, styles[stageSize])}
-                            element="aside"
-                        >
-                            <StageWrapper
-                                isFullScreen={isFullScreen}
-                                isRendererSupported={isRendererSupported}
-                                isRtl={isRtl}
-                                isCreating={isCreating}
-                                stageSize={stageSize}
-                                vm={vm}
-                                ariaRole="region"
-                                ariaLabel={intl.formatMessage(ariaMessages.stage)}
-                                manuallySaveThumbnails={manuallySaveThumbnails}
-                                onSetManualThumbnail={onSetManualThumbnail}
-                                onSetManualThumbnailButtonClick={onSetManualThumbnailButtonClick}
-                                loading={loading}
-                                showNewFeatureCallouts={showNewFeatureCallouts}
-                                userOwnsProject={userOwnsProject}
-                                username={username}
-                                onUpdateProjectThumbnail={onUpdateProjectThumbnail}
-                            />
-                            <Box
-                                className={styles.targetWrapper}
-                                role="region"
-                                aria-label={intl.formatMessage(ariaMessages.targetPane)}
-                                element="section"
-                            >
-                                <TargetPane
-                                    stageSize={stageSize}
-                                    vm={vm}
-                                    onNewSpriteClick={onNewSpriteClick}
-                                    onNewBackdropClick={onNewLibraryBackdropClick}
-                                />
-                            </Box>
-                        </Box> */}
                     </Box>
                     <DragLayer />
                 </Box>
