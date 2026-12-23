@@ -44,7 +44,11 @@ class BLE extends JSONRPC {
         if (this._discoverTimeoutID) {
             window.clearTimeout(this._discoverTimeoutID);
         }
-        this._discoverTimeoutID = window.setTimeout(this._handleDiscoverTimeout.bind(this), 15000);
+        // A socket that shows its own peripheral chooser reports the user's pick, or that they closed it, through
+        // notifications, so discovery must not time out while the chooser is still open.
+        if (!this._socket.showsPeripheralChooser) {
+            this._discoverTimeoutID = window.setTimeout(this._handleDiscoverTimeout.bind(this), 15000);
+        }
         this.sendRemoteRequest('discover', this._peripheralOptions)
             .catch(e => {
                 this._handleRequestError(e);
@@ -236,12 +240,11 @@ class BLE extends JSONRPC {
         });
     }
 
-    _handleRequestError (/* e */) {
-        // log.error(`BLE error: ${JSON.stringify(e)}`);
-
+    _handleRequestError (e) {
         this._runtime.emit(this._runtime.constructor.PERIPHERAL_REQUEST_ERROR, {
             message: `Scratch lost connection to`,
-            extensionId: this._extensionId
+            extensionId: this._extensionId,
+            error: e
         });
     }
 

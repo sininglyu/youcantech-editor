@@ -45,6 +45,15 @@ class WebBluetoothLinkSocket {
         this._handleCharacteristicChanged = this._handleCharacteristicChanged.bind(this);
     }
 
+    /**
+     * The browser's device chooser stays open until the user picks a device or closes it, and this socket reports
+     * either outcome, so the VM must not time out discovery.
+     * @returns {boolean} always true
+     */
+    get showsPeripheralChooser () {
+        return true;
+    }
+
     static isAvailable () {
         return typeof navigator !== 'undefined' && !!navigator.bluetooth;
     }
@@ -145,15 +154,30 @@ class WebBluetoothLinkSocket {
                 });
             })
             .catch(error => {
-                if (error.name === 'NotFoundError') {
-                    // The user closed the chooser, or no matching device was found.
-                    this._notify('userDidNotPickPeripheral', {});
-                } else {
+                if (error.name !== 'NotFoundError') {
                     log.warn('WebBluetoothLinkSocket: requestDevice failed', error);
                     this._onError(error);
+                    return;
                 }
+                // The browser reports both a closed chooser and a missing or switched-off Bluetooth adapter as
+                // NotFoundError, so ask whether Bluetooth can be used at all to tell them apart.
+                return this._isBluetoothOn().then(on => {
+                    if (on) {
+                        this._notify('userDidNotPickPeripheral', {});
+                    } else {
+                        const off = new Error('Bluetooth is turned off or this device has no Bluetooth');
+                        off.name = 'BluetoothOffError';
+                        this._onError(off);
+                    }
+                });
             });
         return Promise.resolve(null);
+    }
+
+    _isBluetoothOn () {
+        // Browsers without getAvailability report a switched-off adapter in their chooser instead.
+        if (typeof navigator.bluetooth.getAvailability !== 'function') return Promise.resolve(true);
+        return navigator.bluetooth.getAvailability().catch(() => true);
     }
 
     _connect ({peripheralId}) {

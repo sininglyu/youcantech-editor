@@ -1,4 +1,4 @@
-import {FormattedMessage} from 'react-intl';
+import {defineMessages, FormattedMessage} from 'react-intl';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import React from 'react';
@@ -9,6 +9,29 @@ import helpIcon from './icons/help.svg';
 import backIcon from './icons/back.svg';
 
 import styles from './connection-modal.css';
+
+const reasonMessages = defineMessages({
+    bluetoothOff: {
+        defaultMessage: 'Bluetooth is turned off. Turn on Bluetooth on this tablet or computer, then try again.',
+        description: 'The robot connection failed because Bluetooth is off or missing on this device.',
+        id: 'yct.connection.error.bluetoothOff'
+    },
+    bluetoothBlocked: {
+        defaultMessage: 'The browser is not allowed to use Bluetooth. Allow Bluetooth for this page, then try again.',
+        description: 'The robot connection failed because the browser blocked Bluetooth for this page.',
+        id: 'yct.connection.error.bluetoothBlocked'
+    },
+    connectFailed: {
+        defaultMessage: 'Could not connect to the robot. Make sure it is turned on and close by, then try again.',
+        description: 'The robot was picked, but connecting to it failed.',
+        id: 'yct.connection.error.connectFailed'
+    },
+    generic: {
+        defaultMessage: 'Oops, looks like something went wrong.',
+        description: 'The device connection process has encountered an error.',
+        id: 'gui.connection.error.errorMessage'
+    }
+});
 
 const ErrorStep = props => (
     <Box className={styles.body}>
@@ -24,11 +47,7 @@ const ErrorStep = props => (
         </Box>
         <Box className={styles.bottomArea}>
             <div className={classNames(styles.bottomAreaItem, styles.instructions)}>
-                <FormattedMessage
-                    defaultMessage="Oops, looks like something went wrong."
-                    description="The device connection process has encountered an error."
-                    id="gui.connection.error.errorMessage"
-                />
+                <FormattedMessage {...(reasonMessages[props.errorReason] || reasonMessages.generic)} />
             </div>
             <Dots
                 error
@@ -71,6 +90,7 @@ const ErrorStep = props => (
 
 ErrorStep.propTypes = {
     connectionIconURL: PropTypes.string.isRequired,
+    errorReason: PropTypes.oneOf(['bluetoothOff', 'bluetoothBlocked', 'connectFailed']),
     onHelp: PropTypes.func,
     onScanning: PropTypes.func
 };

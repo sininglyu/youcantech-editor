@@ -9,6 +9,21 @@ import {connect} from 'react-redux';
 
 import {closeConnectionModal} from '../reducers/modals';
 import {isMicroBitUpdateSupported, selectAndUpdateMicroBit} from '../lib/microbit-update';
+import WebBluetoothLinkSocket from '../lib/web-bluetooth-link-socket';
+
+/**
+ * Pick the message to show for a failed peripheral request.
+ * @param {string} phase - the connection modal phase the error arrived in.
+ * @param {Error} [error] - the error the request failed with, if the VM reported one.
+ * @returns {?string} one of the ErrorStep reasons, or null for the generic message.
+ */
+const getErrorReason = (phase, error) => {
+    const name = error && error.name;
+    if (name === 'BluetoothOffError') return 'bluetoothOff';
+    if (name === 'SecurityError' || name === 'NotAllowedError') return 'bluetoothBlocked';
+    if (phase === PHASES.connecting) return 'connectFailed';
+    return null;
+};
 
 class ConnectionModal extends React.Component {
     constructor (props) {
@@ -26,6 +41,7 @@ class ConnectionModal extends React.Component {
         ]);
         this.state = {
             extension: extensionData.find(ext => ext.extensionId === props.extensionId),
+            errorReason: null,
             phase: props.vm.getPeripheralIsConnected(props.extensionId) ?
                 PHASES.connected : PHASES.scanning
         };
@@ -72,15 +88,17 @@ class ConnectionModal extends React.Component {
             this.props.onCancel();
         }
     }
-    handleError () {
-        // Assume errors that come in during scanning phase are the result of not
-        // having scratch-link installed.
-        if (this.state.phase === PHASES.scanning || this.state.phase === PHASES.unavailable) {
+    handleError (data) {
+        const scanning = this.state.phase === PHASES.scanning || this.state.phase === PHASES.unavailable;
+        // Without Web Bluetooth the VM talks to Scratch Link, so an error while scanning means the browser cannot
+        // reach Bluetooth at all.
+        if (scanning && !WebBluetoothLinkSocket.isAvailable()) {
             this.setState({
                 phase: PHASES.unavailable
             });
         } else {
             this.setState({
+                errorReason: getErrorReason(this.state.phase, data && data.error),
                 phase: PHASES.error
             });
             analytics.event({
@@ -141,6 +159,7 @@ class ConnectionModal extends React.Component {
                 connectionIconURL={this.state.extension && this.state.extension.connectionIconURL}
                 connectionSmallIconURL={this.state.extension && this.state.extension.connectionSmallIconURL}
                 connectionTipIconURL={this.state.extension && this.state.extension.connectionTipIconURL}
+                errorReason={this.state.errorReason}
                 extensionId={this.props.extensionId}
                 name={this.state.extension && this.state.extension.name}
                 phase={this.state.phase}

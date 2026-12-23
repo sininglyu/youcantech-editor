@@ -138,6 +138,36 @@ describe('WebBluetoothLinkSocket', () => {
         expect(handlers.onError).not.toHaveBeenCalled();
     });
 
+    test('shows its own peripheral chooser, so the VM does not time out discovery', () => {
+        expect(socket.showsPeripheralChooser).toBe(true);
+    });
+
+    test('reports Bluetooth being off as an error instead of an unpicked chooser', async () => {
+        const notFound = new Error('Bluetooth adapter not available.');
+        notFound.name = 'NotFoundError';
+        navigator.bluetooth.requestDevice = jest.fn(() => Promise.reject(notFound));
+        navigator.bluetooth.getAvailability = jest.fn(() => Promise.resolve(false));
+        await openSocket();
+        request('discover', {filters: []});
+        await flush();
+
+        expect(notifications('userDidNotPickPeripheral')).toHaveLength(0);
+        expect(handlers.onError).toHaveBeenCalledWith(expect.objectContaining({name: 'BluetoothOffError'}));
+    });
+
+    test('reports a closed chooser as unpicked when Bluetooth is on', async () => {
+        const notFound = new Error('User cancelled');
+        notFound.name = 'NotFoundError';
+        navigator.bluetooth.requestDevice = jest.fn(() => Promise.reject(notFound));
+        navigator.bluetooth.getAvailability = jest.fn(() => Promise.resolve(true));
+        await openSocket();
+        request('discover', {filters: []});
+        await flush();
+
+        expect(notifications('userDidNotPickPeripheral')).toHaveLength(1);
+        expect(handlers.onError).not.toHaveBeenCalled();
+    });
+
     test('reports other chooser failures as socket errors', async () => {
         const warn = jest.spyOn(log, 'warn').mockImplementation(() => {});
         const failure = new Error('Bluetooth adapter not available');

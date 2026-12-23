@@ -68,6 +68,7 @@ ConnectionModalComponent.propTypes = {
     name: PropTypes.node,
     onCancel: PropTypes.func.isRequired,
     onHelp: PropTypes.func.isRequired,
+    errorReason: PropTypes.string,
     phase: PropTypes.oneOf(Object.keys(PHASES)).isRequired,
     prescanMessage: PropTypes.node,
     scanBeginMessage: PropTypes.node,

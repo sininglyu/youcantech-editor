@@ -85,9 +85,9 @@ const AutoScanningStep = props => {
                             />
                             <FormattedMessage
                                 className={styles.helpStepText}
-                                defaultMessage="No devices found"
-                                description="Text shown when no devices could be found"
-                                id="gui.connection.auto-scanning.noPeripheralsFound"
+                                defaultMessage="No robot found. Turn on the robot, then try again."
+                                description="Text shown when no robot was found or picked"
+                                id="yct.connection.auto-scanning.noPeripheralsFound"
                             />
                         </React.Fragment>
                     )}
@@ -102,9 +102,10 @@ const AutoScanningStep = props => {
             {showUpdate && (
                 <Box className={classNames(styles.bottomAreaItem, styles.instructions)}>
                     <BalancedFormattedMessage
-                        defaultMessage="If you don't see your device, you may need to update it to work with Scratch."
+                        defaultMessage={'If you don\'t see your device, you may need to update it to work with ' +
+                            'this editor.'}
                         description="Prompt for updating a peripheral device"
-                        id="gui.connection.auto-scanning.updatePeripheralPrompt"
+                        id="yct.connection.auto-scanning.updatePeripheralPrompt"
                     />
                 </Box>
             )}
