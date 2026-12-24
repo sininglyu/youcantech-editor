@@ -15,13 +15,7 @@ for package in task-herder scratch-storage scratch-svg-renderer scratch-paint sc
 done
 
 cd packages/scratch-gui
-npx webpack
-
-# Keep only the editor page: drop source maps and the example pages.
-cd build
-find . -name '*.map' -delete
-rm -f blocks-only.html blocksonly.js* \
-    compatibility-testing.html compatibilitytesting.js* \
-    player.html player.js* \
-    site-maintenance.html sitemaintenance.js* \
-    standalone.html guistandalone.js*
+rm -rf build
+npx webpack --config webpack.web.config.js
+# Drop the source maps copied in with the VM's extension worker.
+find build -name '*.map' -delete
