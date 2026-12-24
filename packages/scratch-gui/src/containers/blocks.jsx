@@ -19,7 +19,11 @@ import {BLOCKS_DEFAULT_SCALE, STAGE_DISPLAY_SIZES} from '../lib/layout-constants
 import DropAreaHOC from '../lib/drop-area-hoc.jsx';
 import DragConstants from '../lib/drag-constants';
 import defineDynamicBlock from '../lib/define-dynamic-block';
-import splitWedo2Category from '../lib/split-wedo2-category';
+import splitWedo2Category, {
+    WEDO2_COLORS,
+    WEDO2_SENSORS_ID,
+    colorWedo2Blocks
+} from '../lib/split-wedo2-category';
 import {DEFAULT_MODE, getColorsForMode, colorModeMap} from '../lib/settings/color-mode';
 import {CAT_BLOCKS_THEME} from '../lib/settings/theme';
 import {
@@ -426,15 +430,16 @@ class Blocks extends React.Component {
             const stageCostumes = stage.getCostumes();
             const targetCostumes = target.getCostumes();
             const targetSounds = target.getSounds();
-            const dynamicBlocksXML = splitWedo2Category(
-                injectExtensionCategoryMode(
+            // Split first, so that color modes other than the default recolor both WeDo 2.0 categories.
+            const dynamicBlocksXML = injectExtensionCategoryMode(
+                splitWedo2Category(
                     this.props.vm.runtime.getBlocksXML(target),
-                    this.props.colorMode
+                    {
+                        motor: this.ScratchBlocks.ScratchMsgs.translate('WEDO2_CATEGORY_MOTOR', 'Motor'),
+                        sensors: this.ScratchBlocks.ScratchMsgs.translate('WEDO2_CATEGORY_SENSORS', 'Sensors')
+                    }
                 ),
-                {
-                    motor: this.ScratchBlocks.ScratchMsgs.translate('WEDO2_CATEGORY_MOTOR', 'Motor'),
-                    sensors: this.ScratchBlocks.ScratchMsgs.translate('WEDO2_CATEGORY_SENSORS', 'Sensors')
-                }
+                this.props.colorMode
             );
             return makeToolboxXML(false, target.isStage, target.id, dynamicBlocksXML,
                 targetCostumes[targetCostumes.length - 1].name,
@@ -525,7 +530,10 @@ class Blocks extends React.Component {
             }
         }
     }
-    handleExtensionAdded (categoryInfo) {
+    handleExtensionAdded (addedCategoryInfo) {
+        const categoryInfo = addedCategoryInfo.id === 'wedo2' ?
+            colorWedo2Blocks(addedCategoryInfo) :
+            addedCategoryInfo;
         analytics.event({
             category: 'extensions',
             action: 'added',
@@ -568,33 +576,30 @@ class Blocks extends React.Component {
         // Note that Blockly uses the UK spelling of "colour", so fields that
         // interact directly with Blockly follow that convention, while Scratch
         // code uses the US spelling of "color".
-        let colourPrimary = categoryInfo.color1;
-        let colourSecondary = categoryInfo.color2;
-        let colourTertiary = categoryInfo.color3;
-        let colourQuaternary = categoryInfo.color3;
-        if (this.props.colorMode !== DEFAULT_MODE) {
-            const colors = getExtensionColors(this.props.colorMode);
-            colourPrimary = colors.colourPrimary;
-            colourSecondary = colors.colourSecondary;
-            colourTertiary = colors.colourTertiary;
-            colourQuaternary = colors.colourQuaternary;
+        const blockStyles = [{
+            id: categoryInfo.id,
+            colors: {
+                colourPrimary: categoryInfo.color1,
+                colourSecondary: categoryInfo.color2,
+                colourTertiary: categoryInfo.color3,
+                colourQuaternary: categoryInfo.color3
+            }
+        }];
+        if (categoryInfo.id === 'wedo2') {
+            blockStyles.push({id: WEDO2_SENSORS_ID, colors: WEDO2_COLORS.sensors});
         }
-        this.ScratchBlocks.getMainWorkspace()
-            .getTheme()
-            .setBlockStyle(categoryInfo.id, {
-                colourPrimary,
-                colourSecondary,
-                colourTertiary,
-                colourQuaternary
-            });
-        this.ScratchBlocks.getMainWorkspace()
-            .getTheme()
-            .setBlockStyle(`${categoryInfo.id}_selected`, {
+        const theme = this.ScratchBlocks.getMainWorkspace().getTheme();
+        blockStyles.forEach(({id, colors}) => {
+            const {colourPrimary, colourSecondary, colourTertiary, colourQuaternary} =
+                this.props.colorMode === DEFAULT_MODE ? colors : getExtensionColors(this.props.colorMode);
+            theme.setBlockStyle(id, {colourPrimary, colourSecondary, colourTertiary, colourQuaternary});
+            theme.setBlockStyle(`${id}_selected`, {
                 colourPrimary: colourQuaternary,
                 colourSecondary: colourQuaternary,
                 colourTertiary: colourQuaternary,
                 colourQuaternary: colourQuaternary
             });
+        });
         this.ScratchBlocks.getMainWorkspace().setTheme(
             this.ScratchBlocks.getMainWorkspace().getTheme()
         );

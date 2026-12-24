@@ -1,4 +1,4 @@
-import splitWedo2Category from '../../../src/lib/split-wedo2-category';
+import splitWedo2Category, {WEDO2_COLORS, colorWedo2Blocks} from '../../../src/lib/split-wedo2-category';
 
 const names = {motor: 'Motor', sensors: 'Sensors'};
 
@@ -42,7 +42,39 @@ describe('splitWedo2Category', () => {
         expect(sensors.getAttribute('name')).toBe('Sensors');
         expect(sensors.getAttribute('toolboxitemid')).toBe('wedo2Sensors');
         expect(sensors.hasAttribute('showStatusButton')).toBe(false);
-        expect(sensors.getAttribute('colour')).toBe('#0FBD8C');
+        expect(sensors.getAttribute('colour')).toBe(WEDO2_COLORS.sensors.colourPrimary);
+        expect(sensors.getAttribute('secondaryColour')).toBe(WEDO2_COLORS.sensors.colourTertiary);
+        expect(motor.getAttribute('colour')).toBe(WEDO2_COLORS.motor.colourPrimary);
+        expect(motor.getAttribute('secondaryColour')).toBe(WEDO2_COLORS.motor.colourTertiary);
         expect(blockTypes(sensors)).toEqual(['wedo2_whenDistance', 'wedo2_getDistance', 'wedo2_isTilted']);
+    });
+
+    test('colours Motor blocks green and Sensors blocks and their menus orange', () => {
+        const categoryInfo = {
+            id: 'wedo2',
+            color1: '#0FBD8C',
+            color2: '#0DA57A',
+            color3: '#0B8E69',
+            blocks: [
+                {info: {opcode: 'motorOn'}, json: {type: 'wedo2_motorOn', style: 'wedo2'}},
+                {info: {opcode: 'getDistance'}, json: {type: 'wedo2_getDistance', style: 'wedo2'}},
+                {info: {}, json: null}
+            ],
+            menus: [
+                {json: {type: 'wedo2_menu_MOTOR_ID', style: 'wedo2'}},
+                {json: {type: 'wedo2_menu_TILT_DIRECTION', style: 'wedo2'}}
+            ]
+        };
+
+        const colored = colorWedo2Blocks(categoryInfo);
+
+        expect([colored.color1, colored.color2, colored.color3]).toEqual([
+            WEDO2_COLORS.motor.colourPrimary,
+            WEDO2_COLORS.motor.colourSecondary,
+            WEDO2_COLORS.motor.colourTertiary
+        ]);
+        expect(colored.blocks.map(block => block.json && block.json.style)).toEqual(['wedo2', 'wedo2Sensors', null]);
+        expect(colored.menus.map(menu => menu.json.style)).toEqual(['wedo2', 'wedo2Sensors']);
+        expect(categoryInfo.blocks[1].json.style).toBe('wedo2');
     });
 });
