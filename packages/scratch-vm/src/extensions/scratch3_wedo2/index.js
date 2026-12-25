@@ -1101,6 +1101,8 @@ class Scratch3WeDo2Blocks {
                     text: '[MEASURE]',
                     blockIconURI: WeDo2Icons.DISTANCE,
                     blockType: BlockType.REPORTER,
+                    // The editor has no stage, so a monitor would have nowhere to show.
+                    disableMonitor: true,
                     arguments: {
                         MEASURE: {
                             type: ArgumentType.IMAGE,
@@ -1126,6 +1128,8 @@ class Scratch3WeDo2Blocks {
                     text: '[ANGLE] [TILT_DIRECTION]',
                     blockIconURI: WeDo2Icons.TILT,
                     blockType: BlockType.REPORTER,
+                    // The editor has no stage, so a monitor would have nowhere to show.
+                    disableMonitor: true,
                     arguments: {
                         ANGLE: {
                             type: ArgumentType.IMAGE,

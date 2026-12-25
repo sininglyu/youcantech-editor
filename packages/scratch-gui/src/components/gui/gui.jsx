@@ -5,8 +5,6 @@ import React, {useEffect, useCallback} from 'react';
 import {defineMessages, FormattedMessage, useIntl} from 'react-intl';
 import {connect} from 'react-redux';
 import MediaQuery from 'react-responsive';
-import {Tab, Tabs, TabList, TabPanel} from 'react-tabs';
-import tabStyles from 'react-tabs/style/react-tabs.css';
 import VM from '@scratch/scratch-vm';
 import Renderer from '@scratch/scratch-render';
 
@@ -35,7 +33,6 @@ import {DEFAULT_THEME, themeMap} from '../../lib/settings/theme/index.js';
 import {AccountMenuOptionsPropTypes} from '../../lib/account-menu-options';
 
 import styles from './gui.css';
-import codeIcon from './icon--code.svg';
 import DebugModal from '../debug-modal/debug-modal.jsx';
 import {setPlatform} from '../../reducers/platform.js';
 import {setTheme} from '../../reducers/settings.js';
@@ -53,11 +50,6 @@ const ariaMessages = defineMessages({
         id: 'gui.aria.editor',
         defaultMessage: 'Editor',
         description: 'accessibility label for the main editor area'
-    },
-    tabList: {
-        id: 'gui.aria.tabList',
-        defaultMessage: 'Tab list',
-        description: 'accessibility label for the editor tab list'
     },
     codePanel: {
         id: 'gui.aria.codePanel',
@@ -222,14 +214,6 @@ const GUIComponent = props => {
         }
     }, [theme, hasActiveMembership, props.setTheme]);
 
-    const tabClassNames = {
-        tabs: styles.tabs,
-        tab: classNames(tabStyles.reactTabsTab, styles.tab),
-        tabList: classNames(tabStyles.reactTabsTabList, styles.tabList),
-        tabPanel: classNames(tabStyles.reactTabsTabPanel, styles.tabPanel),
-        tabPanelSelected: classNames(tabStyles.reactTabsTabPanelSelected, styles.isSelected),
-        tabSelected: classNames(tabStyles.reactTabsTabSelected, styles.isSelected)
-    };
 
     const onCloseDebugModal = useCallback(() => {
         if (onDebugModalClose) {
@@ -375,79 +359,29 @@ const GUIComponent = props => {
                             className={styles.editorWrapper}
                             element="main"
                         >
-                            <Tabs
-                                forceRenderTabPanel
-                                className={tabClassNames.tabs}
-                                selectedIndex={activeTabIndex}
-                                selectedTabClassName={tabClassNames.tabSelected}
-                                selectedTabPanelClassName={tabClassNames.tabPanelSelected}
-                                onSelect={onActivateTab}
-
-                                // TODO: focusTabOnClick should be true for accessibility, but currently conflicts
-                                // with nudge operations in the paint editor. We'll likely need to manage focus
-                                // differently within the paint editor before we can turn this back on.
-                                // Repro steps:
-                                // 1. Click the Costumes tab
-                                // 2. Select something in the paint editor (say, the cat's face)
-                                // 3. Press the left or right arrow key
-                                // Desired behavior: the face should nudge left or right
-                                // Actual behavior: the Code or Sounds tab is now focused
-                                focusTabOnClick={false}
+                            <Box
+                                className={styles.blocksWrapper}
+                                role="region"
+                                aria-label={intl.formatMessage(ariaMessages.codePanel)}
+                                element="section"
                             >
-                                <Box
-                                    role="region"
-                                    aria-label={intl.formatMessage(ariaMessages.tabList)}
-                                >
-                                    <TabList
-                                        className={tabClassNames.tabList}
-                                        role="tablist"
-                                    >
-                                        <Tab
-                                            className={tabClassNames.tab}
-                                            tabIndex="0"
-                                            role="tab"
-                                        >
-                                            <img
-                                                draggable={false}
-                                                src={codeIcon}
-                                            />
-                                            <FormattedMessage
-                                                defaultMessage="Code"
-                                                description="Button to get to the code panel"
-                                                id="gui.gui.codeTab"
-                                            />
-                                        </Tab>
-                                    </TabList>
-                                </Box>
-                                <TabPanel
-                                    className={tabClassNames.tabPanel}
-                                    role="tabpanel"
-                                >
-                                    <Box
-                                        className={styles.blocksWrapper}
-                                        role="region"
-                                        aria-label={intl.formatMessage(ariaMessages.codePanel)}
-                                        element="section"
-                                    >
-                                        <Blocks
-                                            key={`${blocksId}/${colorMode}/${theme}`}
-                                            canUseCloud={canUseCloud}
-                                            grow={1}
-                                            isVisible={blocksTabVisible}
-                                            options={{
-                                                media: `${basePath}static/${colorModeMap[colorMode].blocksMediaFolder}/`
-                                            }}
-                                            stageSize={stageSize}
-                                            theme={theme}
-                                            vm={vm}
-                                            colorMode={colorMode}
-                                        />
-                                    </Box>
-                                    <Box className={styles.watermark}>
-                                        <Watermark />
-                                    </Box>
-                                </TabPanel>
-                            </Tabs>
+                                <Blocks
+                                    key={`${blocksId}/${colorMode}/${theme}`}
+                                    canUseCloud={canUseCloud}
+                                    grow={1}
+                                    isVisible={blocksTabVisible}
+                                    options={{
+                                        media: `${basePath}static/${colorModeMap[colorMode].blocksMediaFolder}/`
+                                    }}
+                                    stageSize={stageSize}
+                                    theme={theme}
+                                    vm={vm}
+                                    colorMode={colorMode}
+                                />
+                            </Box>
+                            <Box className={styles.watermark}>
+                                <Watermark />
+                            </Box>
                             {backpackVisible && backpackConfigured ? (
                                 <Backpack
                                     host={backpackHost}
